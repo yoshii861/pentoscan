@@ -1,0 +1,32 @@
+# ── Python ──────────────────────────────────────────────
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# ── Secrets & environment ───────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ── Scan output: never publish results about real targets ─
+output/
+results/
+pentest_report_data.json
+pentest_report_summary.md
+nmap_*
+nikto.txt
+gobuster.txt
+whatweb.txt
+sslscan.txt
+http_headers.txt
+sqlmap/
+theharvester.txt
+subdomains.txt
+whois.txt
+dns.txt
+*.pcap
+*.pcapng
+
+# ── Duplicate archive of the guides ─────────────────────
+Guides/files.zip

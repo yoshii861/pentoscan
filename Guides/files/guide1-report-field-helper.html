@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pentest Report Field Helper Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --accent: #00C2FF;
+    --bg: #080C10;
+    --surface: #0E1520;
+    --surface2: #141C28;
+    --border: #1A2332;
+    --text: #C8D6E5;
+    --text-muted: #4A5A6E;
+    --text-dim: #3D4F63;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; font-size: 15px; line-height: 1.7; }
+  
+  /* Header */
+  .doc-header {
+    background: #0B1017;
+    border-bottom: 3px solid var(--accent);
+    padding: 40px 60px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .doc-header::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 400px; height: 100%;
+    background: radial-gradient(ellipse at right, rgba(0,194,255,0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .doc-badge {
+    display: inline-block;
+    background: var(--accent)15;
+    border: 1px solid var(--accent)40;
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 3px;
+    margin-bottom: 14px;
+  }
+  .doc-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 32px;
+    color: #fff;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+  .doc-subtitle {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+  }
+  
+  /* Layout */
+  .content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 48px 60px 80px;
+  }
+  
+  /* Typography */
+  h1 { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 28px; color: #fff; margin: 48px 0 16px; padding-bottom: 12px; border-bottom: 2px solid var(--accent)30; letter-spacing: -0.01em; }
+  h1:first-child { margin-top: 0; }
+  h2 { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 20px; color: var(--accent); margin: 40px 0 14px; padding-left: 14px; border-left: 3px solid var(--accent); letter-spacing: 0.01em; }
+  h3 { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 16px; color: #fff; margin: 28px 0 10px; }
+  h4 { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.12em; margin: 20px 0 8px; }
+  p { margin: 10px 0; color: var(--text); }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  strong { color: #fff; font-weight: 600; }
+  em { color: #a0b4c8; font-style: italic; }
+  code { font-family: 'JetBrains Mono', monospace; font-size: 12px; background: var(--surface2); color: var(--accent); padding: 2px 6px; border-radius: 3px; border: 1px solid var(--border); }
+  
+  /* Code blocks */
+  pre { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px 24px; margin: 16px 0; overflow-x: auto; position: relative; }
+  pre::before { content: 'TERMINAL'; position: absolute; top: 8px; right: 14px; font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--text-dim); letter-spacing: 0.1em; }
+  pre code { background: none; border: none; padding: 0; color: #7EC8A0; font-size: 13px; line-height: 1.6; }
+  
+  /* Lists */
+  ul, ol { margin: 12px 0 12px 20px; }
+  li { margin: 6px 0; padding-left: 4px; }
+  li input[type="checkbox"] { margin-right: 8px; accent-color: var(--accent); }
+  
+  /* Blockquote */
+  blockquote { background: var(--surface); border-left: 3px solid var(--accent); padding: 16px 20px; margin: 16px 0; border-radius: 0 6px 6px 0; }
+  blockquote p { margin: 0; color: #8BA0B8; font-style: italic; }
+  
+  /* HR */
+  hr { border: none; border-top: 1px solid var(--border); margin: 36px 0; }
+  
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 13px; }
+  thead { background: var(--surface2); }
+  th { font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); padding: 12px 16px; text-align: left; border-bottom: 2px solid var(--accent)30; }
+  td { padding: 10px 16px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: top; }
+  tr:hover td { background: var(--surface)50; }
+  
+  /* Print */
+  @media print {
+    body { background: #fff; color: #1a2332; }
+    .doc-header { background: #0a1520; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    pre { background: #f0f4f8; border-color: #ccc; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    pre code { color: #2d6a3f; }
+    table { border: 1px solid #ddd; }
+    td { border-color: #ddd; }
+    blockquote { background: #f5f7fa; border-color: #0a2463; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    h2 { color: #0a2463; border-color: #0a2463; }
+    a { color: #0a2463; }
+    code { background: #f0f4f8; color: #0a2463; }
+  }
+  
+  /* Footer */
+  .doc-footer {
+    background: #0B1017;
+    border-top: 1px solid var(--border);
+    padding: 20px 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+  }
+  .doc-footer span { color: var(--accent); }
+  
+  /* Print button */
+  .print-btn {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 20px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    z-index: 100;
+  }
+  @media print { .print-btn { display: none; } }
+</style>
+</head>
+<body>
+<button class="print-btn" onclick="window.print()">🖨 Print / Save PDF</button>
+
+<div class="doc-header">
+  <div class="doc-badge">Penetration Testing Documentation</div>
+  <div class="doc-title">Pentest Report Field Helper Guide</div>
+  <div class="doc-subtitle">How to fill in every section of your Report Generator</div>
+</div>
+
+<div class="content">
+<h1>📋 Pentest Report Field Helper Guide</h1>
+<p><strong>How to fill in every section of your Penetration Test Report Tool</strong></p>
+
+<hr>
+
+<blockquote><strong>Who is this for?</strong></blockquote>
+<blockquote>This guide walks you through every field in the report generator — what it means, why it matters, and exactly what to write. Follow it step by step before you click "Generate Report."</blockquote>
+
+<hr>
+
+<h2>STEP 1 — Branding</h2>
+
+<p>This section sets up the identity of the report. It appears on the cover page and header of every page.</p>
+
+<hr>
+
+<h3>Firm Name</h3>
+<p><strong>What it is:</strong> The name of your security consultancy or team producing the report.</p>
+
+<p><strong>What to write:</strong> Your company's full legal or trading name.</p>
+
+<p><strong>Example:</strong></p>
+<pre><code>RedCell Security Ltd</code></pre>
+
+<hr>
+
+<h3>Client / Target Organisation</h3>
+<p><strong>What it is:</strong> The name of the company or individual who commissioned the penetration test.</p>
+
+<p><strong>What to write:</strong> Their full organisation name as they'd want it to appear on a formal document.</p>
+
+<p><strong>Example:</strong></p>
+<pre><code>Acme Corporation</code></pre>
+
+<hr>
+
+<h3>Firm Logo</h3>
+<p><strong>What it is:</strong> Your company's logo that appears in the top-left of the cover page.</p>
+
+<p><strong>What to do:</strong> Upload a PNG or JPG file. Use a version with a transparent background if possible for the cleanest look.</p>
+
+<p><strong>Tip:</strong> If you don't have a logo yet, leave it blank — the firm name will display as text instead.</p>
+
+<hr>
+
+<h3>Client Logo <em>(optional)</em></h3>
+<p><strong>What it is:</strong> The client's logo, shown on the cover to personalise the report for them.</p>
+
+<p><strong>What to do:</strong> Ask the client for their logo file, or download it from their website. Transparent PNG preferred.</p>
+
+<hr>
+
+<h3>Report Accent Colour</h3>
+<p><strong>What it is:</strong> The highlight colour used throughout the report for headings, borders, and severity indicators.</p>
+
+<p><strong>What to do:</strong> Click the colour swatch or type a hex code. Match your firm's brand colour if you have one.</p>
+
+<p><strong>Professional defaults:</strong></p>
+<pre><code>Navy blue:   #0A2463
+Cyber blue:  #00C2FF
+Red:         #FF2D55
+Green:       #00FF88</code></pre>
+
+<hr>
+
+<h2>STEP 2 — Engagement Details</h2>
+
+<p>This is the metadata of the engagement. It goes on the cover page and is referenced throughout the report.</p>
+
+<hr>
+
+<h3>Report Title</h3>
+<p><strong>What it is:</strong> A descriptive name for this specific test.</p>
+
+<p><strong>What to write:</strong> Include the target system type and test type.</p>
+
+<p><strong>Examples:</strong></p>
+<pre><code>Web Application Penetration Test — Customer Portal
+External Network Penetration Test
+Active Directory Red Team Assessment
+Mobile Application Security Review</code></pre>
+
+<hr>
+
+<h3>Report ID / Reference</h3>
+<p><strong>What it is:</strong> A unique identifier you assign to track this report internally.</p>
+
+<p><strong>Format suggestion:</strong> <code>[FIRM INITIALS]-[YEAR]-[SEQUENTIAL NUMBER]</code></p>
+
+<p><strong>Examples:</strong></p>
+<pre><code>RC-2026-041
+SEC-2026-007
+PENTEST-2026-Q2-003</code></pre>
+
+<hr>
+
+<h3>Report Date</h3>
+<p><strong>What it is:</strong> The date the report was finalised and delivered to the client.</p>
+
+<p><strong>What to write:</strong> Use the format shown in the date picker (YYYY-MM-DD). This is usually today's date or the delivery date.</p>
+
+<hr>
+
+<h3>Version</h3>
+<p><strong>What it is:</strong> The version number of this report document.</p>
+
+<p><strong>What to write:</strong></p>
+<ul>
+<li><code>1.0</code> — Initial draft delivered to client</li>
+<li><code>1.1</code> — Minor corrections made</li>
+<li><code>2.0</code> — Major revision after retest</li>
+</ul>
+
+<hr>
+
+<h3>Test Start Date / Test End Date</h3>
+<p><strong>What it is:</strong> The actual calendar dates during which testing was conducted.</p>
+
+<p><strong>Important:</strong> These are the dates you were <em>actively testing</em>, not the project start/end. Keep accurate records — the client may need these for compliance purposes.</p>
+
+<hr>
+
+<h3>Test Type</h3>
+<p><strong>What it is:</strong> Describes how much information you were given before testing began.</p>
+
+<table>
+<thead><tr><th>Option</th><th>What it means</th></tr></thead><tbody>
+</tbody></table>
+<hr>
+
+<h3>Classification</h3>
+<p><strong>What it is:</strong> How sensitive this document is. This appears on every page.</p>
+
+<table>
+<thead><tr><th>Level</th><th>When to use</th></tr></thead><tbody>
+</tbody></table>
+<p><strong>Default recommendation:</strong> Use <code>CONFIDENTIAL</code> for all client-facing reports unless instructed otherwise.</p>
+
+<hr>
+
+<h3>Lead Consultant</h3>
+<p><strong>What it is:</strong> The primary tester responsible for this engagement.</p>
+
+<p><strong>What to write:</strong> Full name of the person who led the test and signs off on the report.</p>
+
+<pre><code>Example: Yoshii Tanaka</code></pre>
+
+<hr>
+
+<h3>Test Team Members</h3>
+<p><strong>What it is:</strong> Any additional testers who contributed to the engagement.</p>
+
+<p><strong>What to write:</strong> Comma-separated list of full names.</p>
+
+<pre><code>Example: Alex Chen, Jordan Mills, Sam Okafor</code></pre>
+
+<hr>
+
+<h2>STEP 3 — Executive Summary</h2>
+
+<p>This section is written for <strong>non-technical readers</strong> — CEOs, board members, compliance officers. Avoid jargon. Explain the significance, not the technical detail.</p>
+
+<hr>
+
+<h3>Engagement Overview</h3>
+<p><strong>What it is:</strong> A 2–4 paragraph plain-English description of what was done and why.</p>
+
+<p><strong>What to include:</strong></p>
+<ul>
+<li>What the test was (e.g. web app pentest)</li>
+<li>Who commissioned it and why</li>
+<li>What systems were tested</li>
+<li>What the overall goal was (find vulnerabilities before attackers do)</li>
+</ul>
+
+<p><strong>Example:</strong></p>
+<pre><code>RedCell Security was engaged by Acme Corporation to conduct a grey-box web application 
+penetration test of their customer-facing e-commerce portal (shop.acme.com). The 
+assessment was performed between 1 April and 5 April 2026.
+
+The objective was to identify security vulnerabilities that could be exploited by an 
+external attacker to gain unauthorised access to customer data, manipulate transactions, 
+or disrupt service availability.</code></pre>
+
+<hr>
+
+<h3>Key Findings Summary</h3>
+<p><strong>What it is:</strong> A plain-English list of the most important issues found, without technical depth.</p>
+
+<p><strong>What to include:</strong> State the problem and its business consequence. Don't paste exploit code here.</p>
+
+<p><strong>Example:</strong></p>
+<pre><code>The assessment identified 12 vulnerabilities across 4 severity levels:
+
+- A critical SQL injection flaw that could allow an attacker to extract the entire 
+  customer database, including payment data.
+- A high-severity authentication bypass allowing access to admin functionality 
+  without valid credentials.
+- Several medium-severity issues relating to session management and information 
+  disclosure.</code></pre>
+
+<hr>
+
+<h3>Overall Risk Rating</h3>
+<p><strong>What it is:</strong> Your single overall risk verdict for this engagement.</p>
+
+<p><strong>How to choose:</strong></p>
+
+<table>
+<thead><tr><th>Rating</th><th>When to use</th></tr></thead><tbody>
+</tbody></table>
+<p><strong>Tip:</strong> Base this on your <em>highest severity finding</em>, not an average.</p>
+
+<hr>
+
+<h3>Executive Recommendations</h3>
+<p><strong>What it is:</strong> Your top 3–5 actions the client should take immediately, written for leadership.</p>
+
+<p><strong>What to write:</strong> Be direct and business-focused. Include priority order.</p>
+
+<p><strong>Example:</strong></p>
+<pre><code>1. Immediately patch the SQL injection vulnerability in the login endpoint — 
+   this poses a critical risk to customer data.
+2. Enforce multi-factor authentication for all administrative accounts.
+3. Engage a developer to conduct a security code review of the authentication module.
+4. Implement a web application firewall (WAF) as a compensating control.
+5. Schedule a retest within 30 days of remediation.</code></pre>
+
+<hr>
+
+<h2>STEP 4 — Scope & Methodology</h2>
+
+<p>This section documents exactly what was tested and how. It protects both you and the client legally and professionally.</p>
+
+<hr>
+
+<h3>In-Scope Assets / Targets</h3>
+<p><strong>What it is:</strong> Everything you had permission to test.</p>
+
+<p><strong>What to write:</strong> Be as specific as possible — IP ranges, domain names, application URLs, specific functionality.</p>
+
+<p><strong>Example:</strong></p>
+<pre><code>- https://shop.acme.com (all authenticated and unauthenticated functionality)
+- https://admin.acme.com
+- IP Range: 203.0.113.0/24
+- AWS S3 bucket: acme-customer-uploads.s3.amazonaws.com</code></pre>
+
+<p><strong>Important:</strong> Only list things you <em>actually</em> had written permission to test.</p>
+
+<hr>
+
+<h3>Out-of-Scope Items</h3>
+<p><strong>What it is:</strong> Everything explicitly excluded from testing.</p>
+
+<p><strong>What to write:</strong> List anything adjacent to your targets that you did NOT test.</p>
+
+<p><strong>Example:</strong></p>
+<pre><code>- Third-party payment processor (Stripe)
+- acme.com main marketing website
+- Mobile applications
+- Internal employee intranet
+- Any systems not listed above</code></pre>
+
+<hr>
+
+<h3>Testing Methodology</h3>
+<p><strong>What it is:</strong> The structured approach you followed during the test.</p>
+
+<p><strong>What to write:</strong> Name the framework(s) used and briefly explain your phases.</p>
+
+<p><strong>Example (PTES):</strong></p>
+<pre><code>Testing was conducted in accordance with the Penetration Testing Execution Standard (PTES).
+Phases included: Pre-engagement, Intelligence Gathering, Threat Modelling, Vulnerability 
+Analysis, Exploitation, Post-Exploitation, and Reporting.</code></pre>
+
+<p><strong>Example (OWASP):</strong></p>
+<pre><code>Web application testing followed the OWASP Testing Guide v4.2, covering all relevant 
+test cases across the OWASP Top 10 vulnerability categories.</code></pre>
+
+<hr>
+
+<h3>Tools & Frameworks Used</h3>
+<p><strong>What it is:</strong> A list of tools used during the engagement.</p>
+
+<p><strong>What to write:</strong> Tool name and version where possible.</p>
+
+<p><strong>Common examples:</strong></p>
+<pre><code>Nmap 7.94 — Network discovery and port scanning
+Burp Suite Pro 2024.6 — Web application testing
+Metasploit Framework 6.3 — Exploitation framework
+Nikto 2.1.6 — Web server scanner
+SQLMap 1.7 — Automated SQL injection testing
+BloodHound 4.3 — Active Directory attack path mapping
+Gobuster 3.6 — Directory and DNS enumeration
+Hydra 9.5 — Credential brute-forcing
+Wireshark 4.2 — Network traffic analysis</code></pre>
+
+<hr>
+
+<h3>Constraints & Limitations</h3>
+<p><strong>What it is:</strong> Anything that prevented you from testing as thoroughly as you would have liked.</p>
+
+<p><strong>What to write:</strong> Be honest — this protects you if issues are found later that you couldn't reach.</p>
+
+<p><strong>Examples:</strong></p>
+<pre><code>- Testing was limited to business hours (09:00–17:00) to avoid production impact.
+- The VPN connection was unstable on day 2, limiting testing of internal segments.
+- Two target hosts were unreachable for the duration of the engagement.
+- Time constraints limited the depth of testing on the payment module.</code></pre>
+
+<hr>
+
+<h2>STEP 5 — Findings</h2>
+
+<p>This is the core technical section of the report. Each finding should be complete and self-contained.</p>
+
+<hr>
+
+<h3>Vulnerability Title</h3>
+<p><strong>What it is:</strong> A short, descriptive name for the vulnerability.</p>
+
+<p><strong>Format:</strong> <code>[Vulnerability Type] in [Component/Location]</code></p>
+
+<p><strong>Examples:</strong></p>
+<pre><code>SQL Injection in Login Endpoint (/api/v1/auth)
+Reflected XSS in Search Parameter
+Insecure Direct Object Reference on Invoice Download
+Unauthenticated Admin Panel Access
+Default Credentials on Network Switch (192.168.1.254)</code></pre>
+
+<hr>
+
+<h3>Severity</h3>
+<p><strong>What it is:</strong> How dangerous this finding is.</p>
+
+<table>
+<thead><tr><th>Severity</th><th>CVSS Range</th><th>Meaning</th></tr></thead><tbody>
+</tbody></table>
+<hr>
+
+<h3>CVSS v3.1 Score</h3>
+<p><strong>What it is:</strong> A standardised numerical score (0.0–10.0) for the vulnerability.</p>
+
+<p><strong>How to get it:</strong> Use the official CVSS calculator:</p>
+<pre><code>https://www.first.org/cvss/calculator/3.1</code></pre>
+
+<p><strong>Example scores:</strong></p>
+<pre><code>SQL Injection (network, no auth, full data access) → 9.8
+XSS (reflected, requires user interaction) → 6.1
+Information disclosure (server version) → 5.3</code></pre>
+
+<hr>
+
+<h3>CVSS Vector String</h3>
+<p><strong>What it is:</strong> The machine-readable string that encodes how the CVSS score was calculated.</p>
+
+<p><strong>Example:</strong></p>
+<pre><code>AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H</code></pre>
+
+<p><strong>How to read it:</strong></p>
+<pre><code>AV:N  = Attack Vector: Network (remotely exploitable)
+AC:L  = Attack Complexity: Low (no special conditions)
+PR:N  = Privileges Required: None
+UI:N  = User Interaction: None
+S:U   = Scope: Unchanged
+C:H   = Confidentiality Impact: High
+I:H   = Integrity Impact: High
+A:H   = Availability Impact: High</code></pre>
+
+<p><strong>Tip:</strong> The CVSS calculator generates this string automatically. Copy and paste it directly.</p>
+
+<hr>
+
+<h3>Affected Host / Component</h3>
+<p><strong>What it is:</strong> Exactly where the vulnerability was found.</p>
+
+<p><strong>What to write:</strong> Be as specific as possible — IP, URL, parameter, function name.</p>
+
+<p><strong>Examples:</strong></p>
+<pre><code>https://shop.acme.com/api/v1/auth — username parameter
+192.168.1.10:8080 — Apache Tomcat manager interface
+Windows Server 2019 — ACME-DC01 (192.168.10.5)</code></pre>
+
+<hr>
+
+<h3>Description</h3>
+<p><strong>What it is:</strong> A technical explanation of the vulnerability — what it is and how it works.</p>
+
+<p><strong>What to include:</strong></p>
+<ol>
+<li>What the vulnerability is (define it)</li>
+<li>Where exactly it exists</li>
+<li>How you discovered it</li>
+<li>What conditions are required to exploit it</li>
+</ol>
+
+<p><strong>Example:</strong></p>
+<pre><code>A SQL injection vulnerability was identified in the username parameter of the 
+authentication endpoint (/api/v1/auth). The application constructs SQL queries 
+by directly concatenating user-supplied input without sanitisation or the use 
+of parameterised queries.
+
+An attacker can inject SQL syntax into the username field to manipulate the 
+underlying database query, bypass authentication, or extract data from the 
+database.</code></pre>
+
+<hr>
+
+<h3>Impact</h3>
+<p><strong>What it is:</strong> What an attacker could actually achieve by exploiting this vulnerability.</p>
+
+<p><strong>What to write:</strong> Think about Confidentiality, Integrity, and Availability (CIA triad). What data could be stolen? What could be changed? What could be broken?</p>
+
+<p><strong>Example:</strong></p>
+<pre><code>Successful exploitation of this vulnerability could allow an unauthenticated attacker to:
+
+- Extract all records from the customer database, including names, email addresses, 
+  and hashed passwords (Confidentiality)
+- Modify or delete customer order records (Integrity)
+- Bypass authentication and gain administrative access to the application (Integrity)
+- In a worst case scenario, execute operating system commands via xp_cmdshell if 
+  the database user has sufficient privileges (Full system compromise)</code></pre>
+
+<hr>
+
+<h3>Evidence / Proof of Concept</h3>
+<p><strong>What it is:</strong> The proof that the vulnerability is real and exploitable.</p>
+
+<p><strong>What to write:</strong> Include the exact request/response, command used, or steps to reproduce. This is what differentiates a real finding from a scanner false positive.</p>
+
+<p><strong>Example:</strong></p>
+<pre><code>The following HTTP request was used to bypass authentication:
+
+POST /api/v1/auth HTTP/1.1
+Host: shop.acme.com
+Content-Type: application/json
+
+{"username": "admin'--", "password": "anything"}
+
+Response: HTTP 200 OK — authenticated as administrator
+
+The injected payload (admin'--) comments out the password check in the SQL query,
+granting access without valid credentials.</code></pre>
+
+<p><strong>Screenshot placeholder:</strong> The tool will automatically insert a screenshot placeholder here. When finalising the report, replace it with your Burp Suite capture, terminal screenshot, or other visual evidence.</p>
+
+<hr>
+
+<h3>Remediation Recommendation</h3>
+<p><strong>What it is:</strong> Specific, actionable advice on how to fix this vulnerability.</p>
+
+<p><strong>What to write:</strong> Be precise. Don't just say "fix the input validation" — say <em>how</em>.</p>
+
+<p><strong>Example:</strong></p>
+<pre><code>1. Replace all dynamic SQL queries with parameterised queries (prepared statements).
+   
+   Vulnerable code:
+   query = "SELECT * FROM users WHERE username='" + username + "'"
+   
+   Fixed code (Python example):
+   cursor.execute("SELECT * FROM users WHERE username = %s", (username,))
+
+2. Implement an allowlist for input validation on all user-supplied fields.
+
+3. Apply the principle of least privilege to database accounts — the application 
+   user should not have DROP, CREATE, or EXECUTE permissions.
+
+4. Deploy a WAF with SQL injection detection rules as a compensating control.
+
+Reference: OWASP SQL Injection Prevention Cheat Sheet
+https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html</code></pre>
+
+<hr>
+
+<h2>STEP 6 — Remediation Summary</h2>
+
+<p>This section gives the client a consolidated action plan separate from the individual findings.</p>
+
+<hr>
+
+<h3>Priority Remediation Actions</h3>
+<p><strong>What it is:</strong> A ranked list of the most important fixes.</p>
+
+<p><strong>What to write:</strong> Pull the top items from your findings, ordered by severity.</p>
+
+<p><strong>Example:</strong></p>
+<pre><code>IMMEDIATE (Critical):
+1. Patch SQL injection in /api/v1/auth — use parameterised queries
+2. Disable default credentials on all network devices
+
+URGENT (High):
+3. Enforce MFA on all administrative accounts
+4. Remove unauthenticated admin panel exposure from the internet
+
+SCHEDULED (Medium):
+5. Update TLS configuration to disable TLS 1.0 and 1.1
+6. Implement Content Security Policy (CSP) headers</code></pre>
+
+<hr>
+
+<h3>Suggested Remediation Timeline</h3>
+<p><strong>What it is:</strong> Recommended timeframes for fixing each severity level.</p>
+
+<p><strong>Standard industry timeline:</strong></p>
+<pre><code>Critical  → Immediate (within 24–72 hours)
+High      → Within 14–30 days
+Medium    → Within 60–90 days
+Low       → Within the next release cycle or 6 months
+Info      → At the organisation's discretion</code></pre>
+
+<hr>
+
+<h3>Retest / Verification Notes</h3>
+<p><strong>What it is:</strong> Conditions under which you will verify the fixes have been applied.</p>
+
+<p><strong>Example:</strong></p>
+<pre><code>RedCell Security recommends a retest engagement within 30 days of remediation 
+completion for all Critical and High findings.
+
+The retest will verify:
+- The specific vulnerability can no longer be exploited using the original PoC
+- The fix has not introduced new vulnerabilities
+- Remediation has been applied to all affected instances, not just the tested endpoint
+
+A retest report will be issued upon completion.</code></pre>
+
+<hr>
+
+<h2>STEP 7 — Appendix</h2>
+
+<p>Supporting material that adds value for technical readers or future reference.</p>
+
+<hr>
+
+<h3>Glossary of Terms</h3>
+<p><strong>What it is:</strong> Definitions of technical terms used in the report.</p>
+
+<p><strong>Tip:</strong> Include any acronym or term that a non-technical reader might not understand.</p>
+
+<p><strong>Example entries:</strong></p>
+<pre><code>CVE (Common Vulnerabilities and Exposures): A public database of known security 
+vulnerabilities maintained by MITRE.
+
+CVSS (Common Vulnerability Scoring System): A standardised framework for rating 
+the severity of security vulnerabilities on a scale of 0.0–10.0.
+
+RCE (Remote Code Execution): A class of vulnerability that allows an attacker to 
+run arbitrary commands on a target system from a remote location.
+
+SQL Injection: A vulnerability where an attacker can insert malicious SQL code into 
+a query to manipulate the application's database.
+
+XSS (Cross-Site Scripting): A vulnerability where an attacker injects malicious 
+scripts into web pages viewed by other users.</code></pre>
+
+<hr>
+
+<h3>References & CVE IDs</h3>
+<p><strong>What it is:</strong> CVE identifiers, OWASP references, and CWE numbers linked to your findings.</p>
+
+<p><strong>Example:</strong></p>
+<pre><code>CVE-2024-21338 — Windows Kernel Elevation of Privilege
+CVE-2023-44487 — HTTP/2 Rapid Reset (DoS)
+OWASP A03:2021 — Injection
+OWASP A07:2021 — Identification and Authentication Failures
+CWE-89 — Improper Neutralisation of Special Elements in SQL Commands
+CWE-79 — Improper Neutralisation of Input During Web Page Generation (XSS)</code></pre>
+
+<hr>
+
+<h3>Tool Versions</h3>
+<p><strong>What it is:</strong> Exact versions of tools used, for reproducibility and legal record.</p>
+
+<p><strong>Example:</strong></p>
+<pre><code>Kali Linux 2024.1
+Nmap 7.94SVN
+Burp Suite Professional 2024.6.4
+Metasploit Framework 6.3.48
+SQLMap 1.7.11
+BloodHound 4.3.1
+Impacket 0.11.0
+Gobuster 3.6.0
+Nikto 2.1.6
+Wireshark 4.2.3</code></pre>
+
+<hr>
+
+<h3>Additional Notes</h3>
+<p><strong>What it is:</strong> Anything else relevant that doesn't fit elsewhere.</p>
+
+<p><strong>Examples of what to include:</strong></p>
+<ul>
+<li>Special testing conditions or unusual findings</li>
+<li>Observations that aren't vulnerabilities but deserve attention</li>
+<li>Notes about systems that were inaccessible during testing</li>
+<li>Client communications relevant to the engagement</li>
+</ul>
+
+<hr>
+
+<h2>Quick Reference Checklist</h2>
+
+<p>Use this before clicking Generate:</p>
+
+<ul>
+<li><input type="checkbox" > Firm name and logo uploaded</li>
+<li><input type="checkbox" > Client name and logo uploaded</li>
+<li><input type="checkbox" > Accent colour set to match branding</li>
+<li><input type="checkbox" > Report title is descriptive and specific</li>
+<li><input type="checkbox" > Report ID assigned</li>
+<li><input type="checkbox" > Test dates are accurate</li>
+<li><input type="checkbox" > Test type correctly selected</li>
+<li><input type="checkbox" > Classification level set</li>
+<li><input type="checkbox" > Lead consultant name entered</li>
+<li><input type="checkbox" > Executive Summary written in plain English</li>
+<li><input type="checkbox" > Overall risk rating reflects highest finding severity</li>
+<li><input type="checkbox" > All in-scope assets listed</li>
+<li><input type="checkbox" > Methodology named and described</li>
+<li><input type="checkbox" > All tools listed with versions</li>
+<li><input type="checkbox" > Every finding has a title, severity, description, impact, evidence, and recommendation</li>
+<li><input type="checkbox" > CVSS scores calculated and vectors copied</li>
+<li><input type="checkbox" > Remediation timeline included</li>
+<li><input type="checkbox" > Glossary covers all technical terms used</li>
+<li><input type="checkbox" > CVE/CWE references linked to findings</li>
+</ul>
+
+<hr>
+
+<p><em>RedCell Security — Report Field Helper Guide v1.0</em></p>
+
+</div>
+
+<div class="doc-footer">
+  <div>Pentest Report Field Helper Guide</div>
+  <span>v1.0 — 2026</span>
+</div>
+
+</body>
+</html>

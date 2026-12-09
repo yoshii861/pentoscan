@@ -1,0 +1,3 @@
+# PentoScan — Python dependencies (the scanning tools themselves come from Kali / install.sh)
+flask>=3.0
+flask-socketio>=5.3
